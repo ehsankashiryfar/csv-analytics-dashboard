@@ -1,0 +1,186 @@
+{% extends "layout.html" %}
+{% block content %}
+
+<div class="page-head">
+  <h1>Dashboard</h1>
+
+  {% if latest %}
+    <p class="muted">
+      Latest dataset: <strong>{{ latest.original_name }}</strong>
+      <span class="muted"> uploaded: {{ latest.uploaded_at }}</span>
+    </p>
+  {% else %}
+    <p class="muted">No dataset yet. Upload a CSV first.</p>
+  {% endif %}
+</div>
+
+<div class="card">
+  <div class="card-body">
+    <h2 class="section-title">Filters</h2>
+
+    <form class="filters" method="get" action="{{ url_for('dashboard') }}">
+      <div class="field">
+        <label for="start">Start date</label>
+        <input id="start" name="start" type="date" value="{{ selected.start if selected else '' }}">
+      </div>
+
+      <div class="field">
+        <label for="end">End date</label>
+        <input id="end" name="end" type="date" value="{{ selected.end if selected else '' }}">
+      </div>
+
+      <div class="field">
+        <label for="segment">Segment</label>
+        <select id="segment" name="segment">
+          <option value="">All</option>
+          {% for s in segments %}
+            <option value="{{ s }}" {% if selected and selected.segment == s %}selected{% endif %}>{{ s }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="category">Category</label>
+        <select id="category" name="category">
+          <option value="">All</option>
+          {% for c in categories %}
+            <option value="{{ c }}" {% if selected and selected.category == c %}selected{% endif %}>{{ c }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="field actions">
+        <button class="btn" type="submit">Apply</button>
+        <a class="btn btn-ghost" href="{{ url_for('dashboard') }}">Reset</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% if kpis %}
+  <h2 class="section-title">KPIs</h2>
+
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-label">Total Sales</div>
+      <div class="kpi-value">{{ "%.2f"|format(kpis.total_sales) }}</div>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-label">Total Profit</div>
+      <div class="kpi-value">{{ "%.2f"|format(kpis.total_profit) }}</div>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-label">Profit Margin</div>
+      <div class="kpi-value">{{ "%.2f"|format(kpis.profit_margin) }}%</div>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-label">Orders</div>
+      <div class="kpi-value">{{ kpis.orders }}</div>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-label">Customers</div>
+      <div class="kpi-value">{{ kpis.customers }}</div>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-label">Avg Discount</div>
+      <div class="kpi-value">{{ kpis.avg_discount }}</div>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-label">Total Quantity</div>
+      <div class="kpi-value">{{ "%.2f"|format(kpis.total_qty) }}</div>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-label">Top Category</div>
+      <div class="kpi-value">{{ kpis.top_category if kpis.top_category else "N A" }}</div>
+    </div>
+  </div>
+{% endif %}
+
+<div class="grid-2">
+  <div class="card">
+    <div class="card-body">
+      <h2 class="section-title">Daily Sales</h2>
+
+      {% if chart and chart.labels and chart.values %}
+        <div class="chart-wrap">
+          <canvas id="dailySalesChart"></canvas>
+        </div>
+      {% else %}
+        <p class="muted">No chart data. Check that you have order_date and sales columns.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-body">
+      <h2 class="section-title">Preview (first 10 rows)</h2>
+
+      {% if preview and preview|length > 0 %}
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr>
+                {% for key in preview[0].keys() %}
+                  <th>{{ key }}</th>
+                {% endfor %}
+              </tr>
+            </thead>
+            <tbody>
+              {% for row in preview %}
+                <tr>
+                  {% for val in row.values() %}
+                    <td>{{ val }}</td>
+                  {% endfor %}
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p class="muted">No preview available.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+{% if chart and chart.labels and chart.values %}
+<script>
+  const labels = {{ (chart.get("labels") if chart else []) | tojson }};
+  const values = {{ (chart.get("values") if chart else []) | tojson }};
+
+
+  const ctx = document.getElementById("dailySalesChart").getContext("2d");
+
+  new Chart(ctx, {
+    type: "line",
+    data: {
+      labels: labels,
+      datasets: [{
+        label: "Daily Sales",
+        data: values,
+        tension: 0.25,
+        fill: false
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        x: { ticks: { maxRotation: 0 } },
+        y: { beginAtZero: true }
+      }
+    }
+  });
+</script>
+{% endif %}
+
+{% endblock %}

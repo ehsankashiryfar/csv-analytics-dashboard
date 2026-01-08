@@ -1,0 +1,160 @@
+{% extends "layout.html" %}
+{% block content %}
+
+<div class="page">
+  <h1 class="title">Column Mapping</h1>
+
+  {% if latest %}
+    <p class="muted">
+      Latest dataset: <strong>{{ latest.original_name }}</strong>
+      uploaded: {{ latest.uploaded_at }}
+    </p>
+  {% endif %}
+
+  <div class="card">
+    <h2>Map your columns</h2>
+    <p class="muted">
+      Choose which columns in your CSV represent each concept. Dashboard will use these mappings.
+    </p>
+
+    <form method="POST" action="{{ url_for('mapping') }}">
+      <div class="grid">
+
+        <div class="row">
+          <label>Date column (optional if Year + Month are set)</label>
+          <select name="date_col">
+            <option value="" {% if not mapping.get('date_col') %}selected{% endif %}>None</option>
+            {% for c in cols %}
+              <option value="{{ c }}" {% if mapping.get('date_col') == c %}selected{% endif %}>{{ c }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="row">
+          <label>Sales column (required)</label>
+          <select name="sales_col" required>
+            <option value="" {% if not mapping.get('sales_col') %}selected{% endif %}>None</option>
+            {% for c in cols %}
+              <option value="{{ c }}" {% if mapping.get('sales_col') == c %}selected{% endif %}>{{ c }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="row">
+          <label>Year column (use if no Date column)</label>
+          <select name="year_col">
+            <option value="" {% if not mapping.get('year_col') %}selected{% endif %}>None</option>
+            {% for c in cols %}
+              <option value="{{ c }}" {% if mapping.get('year_col') == c %}selected{% endif %}>{{ c }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="row">
+          <label>Month column (use if no Date column)</label>
+          <select name="month_col">
+            <option value="" {% if not mapping.get('month_col') %}selected{% endif %}>None</option>
+            {% for c in cols %}
+              <option value="{{ c }}" {% if mapping.get('month_col') == c %}selected{% endif %}>{{ c }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="row">
+          <label>Profit column</label>
+          <select name="profit_col">
+            <option value="" {% if not mapping.get('profit_col') %}selected{% endif %}>None</option>
+            {% for c in cols %}
+              <option value="{{ c }}" {% if mapping.get('profit_col') == c %}selected{% endif %}>{{ c }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="row">
+          <label>Quantity column</label>
+          <select name="qty_col">
+            <option value="" {% if not mapping.get('qty_col') %}selected{% endif %}>None</option>
+            {% for c in cols %}
+              <option value="{{ c }}" {% if mapping.get('qty_col') == c %}selected{% endif %}>{{ c }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="row">
+          <label>Discount column</label>
+          <select name="discount_col">
+            <option value="" {% if not mapping.get('discount_col') %}selected{% endif %}>None</option>
+            {% for c in cols %}
+              <option value="{{ c }}" {% if mapping.get('discount_col') == c %}selected{% endif %}>{{ c }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="row">
+          <label>Order ID column</label>
+          <select name="order_id_col">
+            <option value="" {% if not mapping.get('order_id_col') %}selected{% endif %}>None</option>
+            {% for c in cols %}
+              <option value="{{ c }}" {% if mapping.get('order_id_col') == c %}selected{% endif %}>{{ c }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="row">
+          <label>Customer ID column</label>
+          <select name="customer_id_col">
+            <option value="" {% if not mapping.get('customer_id_col') %}selected{% endif %}>None</option>
+            {% for c in cols %}
+              <option value="{{ c }}" {% if mapping.get('customer_id_col') == c %}selected{% endif %}>{{ c }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="row">
+          <label>Segment column (for filter)</label>
+          <select name="segment_col">
+            <option value="" {% if not mapping.get('segment_col') %}selected{% endif %}>None</option>
+            {% for c in cols %}
+              <option value="{{ c }}" {% if mapping.get('segment_col') == c %}selected{% endif %}>{{ c }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="row">
+          <label>Category column (for filter and top category KPI)</label>
+          <select name="category_col">
+            <option value="" {% if not mapping.get('category_col') %}selected{% endif %}>None</option>
+            {% for c in cols %}
+              <option value="{{ c }}" {% if mapping.get('category_col') == c %}selected{% endif %}>{{ c }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="row">
+          <label>Region column (for filter)</label>
+          <select name="region_col">
+            <option value="" {% if not mapping.get('region_col') %}selected{% endif %}>None</option>
+            {% for c in cols %}
+              <option value="{{ c }}" {% if mapping.get('region_col') == c %}selected{% endif %}>{{ c }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+      </div>
+
+      <div class="actions">
+        <button class="btn" type="submit">Save mapping</button>
+
+        <button class="btn secondary" type="submit" name="go" value="1">
+          Go to Dashboard
+        </button>
+      </div>
+    </form>
+
+    <p class="muted" style="margin-top:10px;">
+      Tip: sales_col must be set, otherwise KPIs and chart will be empty.
+    </p>
+  </div>
+</div>
+
+{% endblock %}

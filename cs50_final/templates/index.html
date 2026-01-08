@@ -1,0 +1,53 @@
+{% extends "layout.html" %}
+{% block content %}
+
+<h1>Datasets</h1>
+
+{% if latest %}
+  <p class="muted">
+    Latest dataset: <b>{{ latest["original_name"] }}</b>
+    (uploaded: {{ latest["uploaded_at"] }})
+  </p>
+{% else %}
+  <p class="muted">No datasets uploaded yet.</p>
+{% endif %}
+
+<div class="card">
+  <div class="card-header">
+    <div class="card-title">All uploads</div>
+    <div class="card-subtitle">Stored in local SQLite</div>
+  </div>
+
+  {% if datasets and datasets|length > 0 %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Original Name</th>
+            <th>Stored Name</th>
+            <th>Uploaded At</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for d in datasets %}
+            <tr>
+              <td>{{ d["id"] }}</td>
+              <td>{{ d["original_name"] }}</td>
+              <td class="mono">{{ d["stored_name"] }}</td>
+              <td>{{ d["uploaded_at"] }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <div class="empty-title">No datasets uploaded yet</div>
+      <div class="empty-text">Go to Upload CSV and add your first file.</div>
+      <a class="btn" href="{{ url_for('upload') }}">Upload CSV</a>
+    </div>
+  {% endif %}
+</div>
+
+{% endblock %}

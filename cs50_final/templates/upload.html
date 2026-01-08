@@ -1,0 +1,21 @@
+{% extends "layout.html" %}
+{% block content %}
+
+<h1>Upload a CSV</h1>
+
+<div class="card">
+  <div class="card-body">
+    <form class="form" method="post" enctype="multipart/form-data">
+      <label class="label">Choose a CSV file</label>
+      <input class="input" type="file" name="file" accept=".csv">
+
+      <button class="btn" type="submit">Upload</button>
+
+      <p class="hint">
+        Tip: Better if your CSV includes Sales, Profit, Order ID.
+      </p>
+    </form>
+  </div>
+</div>
+
+{% endblock %}
